@@ -2,21 +2,29 @@ import { StyleSheet, Text, View, Image, ScrollView, Pressable } from 'react-nati
 import { MEALS } from '../data/dummy-data';
 import MealDetail from '../components/MealDetail';
 import List from '../components/List';
-import { useLayoutEffect } from 'react';
+import { useContext, useLayoutEffect } from 'react';
 import IconButton from '../components/IconButton';
+import { FavouriteContext } from '../store/favourite-context';
 const MealDetailScreen = ({route, navigation}) => {
+   
     const mealId = route.params.mealId;
+    const favouriteMealContext = useContext(FavouriteContext);
+    const isMealFavourite = favouriteMealContext.ids.includes(mealId);
 
     const selectedMeal = MEALS.find((meal) => meal.id === mealId);
 
     function headerButtonPressHandler(){
-        console.log('Pressed!');
+        if (isMealFavourite) {
+            favouriteMealContext.removeFavourite(mealId);
+        } else {
+            favouriteMealContext.addFavourite(mealId);
+        }
     }
 
     useLayoutEffect(()=>{
         navigation.setOptions({
             title: selectedMeal.title,
-                headerRight: () => <IconButton icon="star" onPress={headerButtonPressHandler} />
+                headerRight: () => <IconButton icon={isMealFavourite ? 'star' : 'star-outline'} onPress={headerButtonPressHandler} />
         })
     },[navigation])
 
